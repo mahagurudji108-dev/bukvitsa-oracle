@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☀ БУКВИЦА ☀ — Оракул 49 знаков</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(135deg, #0d0805 0%, #1a0f0a 50%, #0d0805 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: 'Noto Serif', serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .side-decoration {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 70px;
+      opacity: 0.12;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow: 0 0 30px rgba(212,168,83,0.3);
+    }
+    .side-decoration.left { left: 15px; }
+    .side-decoration.right { right: 15px; }
+    .side-decoration .swastika { display: block; margin: 25px 0; }
+    .side-decoration.left .swastika:nth-child(1) { animation: rotateSun 10s linear infinite; }
+    .side-decoration.left .swastika:nth-child(3) { animation: rotateMoon 10s linear infinite; }
+    .side-decoration.right .swastika:nth-child(1) { animation: rotateMoon 10s linear infinite; }
+    .side-decoration.right .swastika:nth-child(3) { animation: rotateSun 10s linear infinite; }
+    .side-decoration .sun { display: block; animation: pulseSun 4s ease-in-out infinite; margin: 25px 0; font-size: 50px; }
+    @keyframes rotateSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes rotateMoon { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+    @keyframes pulseSun { 0%, 100% { opacity: 0.08; transform: scale(1); } 50% { opacity: 0.2; transform: scale(1.2); } }
+    .particles { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; overflow: hidden; }
+    #starCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; }
+    .particle { position: fixed; color: rgba(212,168,83,0.25); font-size: 14px; animation: floatParticle 13s linear infinite; }
+    @keyframes floatParticle { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(-100px) rotate(360deg); opacity: 0; } }
+    .oracle-app {
+      background: linear-gradient(135deg, #1a0f0a 0%, #2d1b0e 50%, #1a0f0a 100%);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(180,140,80,0.15), inset 0 0 60px rgba(0,0,0,0.4);
+      border: 1px solid rgba(180,140,80,0.3);
+      z-index: 2;
+    }
+    .oracle-app::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(180,140,80,0.03) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } }
+    .title { font-family: 'Cinzel', serif; font-size: 26px; color: #d4a853; margin-bottom: 4px; text-shadow: 0 0 20px rgba(212,168,83,0.3); position: relative; z-index: 1; }
+    .subtitle { font-size: 13px; color: #a08060; margin-bottom: 16px; font-style: italic; position: relative; z-index: 1; }
+    .glow-line { width: 50%; height: 1px; background: linear-gradient(90deg, transparent, #d4a853, transparent); margin: 0 auto 16px; position: relative; z-index: 1; }
+
+    /* === РЕЖИМ ОДНОЙ КАРТЫ === */
+    .single-card-scene { perspective: 1000px; width: 280px; height: 420px; margin: 0 auto 20px; position: relative; z-index: 1; }
+    .single-card-scene .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .single-card-scene .card.flipped { transform: rotateY(180deg); }
+    .single-card-scene .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; border: 2px solid #d4a853; box-shadow: 0 0 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+    .single-card-scene .card-front { background: linear-gradient(135deg, #1b1424 0%, #0a0612 100%); border: 2px solid #d4a853; }
+    .single-card-scene .card-front::after { content: "✷\A❈\A✵"; white-space: pre; display: block; text-align: center; font-size: 40px; color: #d4a853; opacity: 0.4; line-height: 1.6; font-family: 'Cinzel', serif; }
+    .single-card-scene .card-front-label { position: absolute; bottom: 35px; font-family: 'Cinzel', serif; font-size: 12px; color: #d4a853; letter-spacing: 4px; opacity: 0.6; }
+
+    /* === РАСКЛАД 3 КАРТ === */
+    .spread-container { display: none; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 0 auto 20px; position: relative; z-index: 1; }
+    .spread-container.active { display: flex; }
+    .spread-card-wrapper { display: flex; flex-direction: column; align-items: center; }
+    .spread-label { font-family: 'Cinzel', serif; font-size: 11px; color: #a08060; letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase; }
+    .spread-label.past { color: #87cefa; text-shadow: 0 0 8px rgba(135,206,250,0.3); }
+    .spread-label.present { color: #d4a853; text-shadow: 0 0 8px rgba(212,168,83,0.3); }
+    .spread-label.future { color: #cd5c5c; text-shadow: 0 0 8px rgba(205,92,92,0.3); }
+    .spread-card-scene { perspective: 1000px; width: 220px; height: 340px; }
+    .spread-card-scene .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .spread-card-scene .card.flipped { transform: rotateY(180deg); }
+    .spread-card-scene .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; border: 2px solid #d4a853; box-shadow: 0 0 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; box-sizing: border-box; }
+    .spread-card-scene .card-front { background: linear-gradient(135deg, #1b1424 0%, #0a0612 100%); border: 2px solid #d4a853; }
+    .spread-card-scene .card-front::after { content: "✷\A❈\A✵"; white-space: pre; display: block; text-align: center; font-size: 28px; color: #d4a853; opacity: 0.4; line-height: 1.5; font-family: 'Cinzel', serif; }
+    .spread-card-scene .card-front-label { position: absolute; bottom: 25px; font-family: 'Cinzel', serif; font-size: 9px; color: #d4a853; letter-spacing: 3px; opacity: 0.5; }
+
+    /* === ОБЩИЕ СТИЛИ РУБАШКИ КАРТЫ === */
+    .card-back {
+      background: linear-gradient(135deg, #1a0f0a 0%, #2d1b0e 100%);
+      border: 2px solid #d4a853;
+      transform: rotateY(180deg);
+      transition: box-shadow 0.6s ease;
+    }
+    .card-back.glow-prav { box-shadow: 0 0 40px rgba(76,175,80,0.4), inset 0 0 30px rgba(76,175,80,0.1); border-color: #4caf50; }
+    .card-back.glow-nav { box-shadow: 0 0 40px rgba(244,67,54,0.4), inset 0 0 30px rgba(244,67,54,0.1); border-color: #b22222; }
+    .card-back.glow-yav { box-shadow: 0 0 40px rgba(212,175,55,0.4), inset 0 0 30px rgba(212,175,55,0.1); border-color: #d4af37; }
+    .card-back.glow-slav { box-shadow: 0 0 40px rgba(154,123,176,0.4), inset 0 0 30px rgba(154,123,176,0.1); border-color: #bfaed4; }
+    .card-back.glow-body-yav { box-shadow: 0 0 20px rgba(220,60,60,0.3), 0 0 60px rgba(220,60,60,0.2), 0 0 100px rgba(220,60,60,0.1), inset 0 0 40px rgba(220,60,60,0.15), inset 0 0 80px rgba(220,60,60,0.08); border-color: #dc3c3c; }
+    .card-back.glow-body-zhar { box-shadow: 0 0 20px rgba(255,140,0,0.3), 0 0 60px rgba(255,140,0,0.2), 0 0 100px rgba(255,140,0,0.1), inset 0 0 40px rgba(255,140,0,0.15), inset 0 0 80px rgba(255,140,0,0.08); border-color: #ff8c00; }
+    .card-back.glow-body-nav { box-shadow: 0 0 20px rgba(255,200,50,0.3), 0 0 60px rgba(255,200,50,0.2), 0 0 100px rgba(255,200,50,0.1), inset 0 0 40px rgba(255,200,50,0.15), inset 0 0 80px rgba(255,200,50,0.08); border-color: #ffc832; }
+    .card-back.glow-body-klub { box-shadow: 0 0 20px rgba(50,180,80,0.3), 0 0 60px rgba(50,180,80,0.2), 0 0 100px rgba(50,180,80,0.1), inset 0 0 40px rgba(50,180,80,0.15), inset 0 0 80px rgba(50,180,80,0.08); border-color: #32b450; }
+    .card-back.glow-body-kolob { box-shadow: 0 0 20px rgba(60,140,220,0.3), 0 0 60px rgba(60,140,220,0.2), 0 0 100px rgba(60,140,220,0.1), inset 0 0 40px rgba(60,140,220,0.15), inset 0 0 80px rgba(60,140,220,0.08); border-color: #3c8cdc; }
+    .card-back.glow-body-div { box-shadow: 0 0 20px rgba(180,120,220,0.3), 0 0 60px rgba(180,120,220,0.2), 0 0 100px rgba(180,120,220,0.1), inset 0 0 40px rgba(180,120,220,0.15), inset 0 0 80px rgba(180,120,220,0.08); border-color: #b478dc; }
+    .card-back.glow-body-svet { box-shadow: 0 0 20px rgba(220,200,255,0.3), 0 0 60px rgba(220,200,255,0.2), 0 0 100px rgba(220,200,255,0.1), inset 0 0 40px rgba(220,200,255,0.15), inset 0 0 80px rgba(220,200,255,0.08); border-color: #dcc8ff; }
+
+    .aspect-badge { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; padding: 5px 16px; border-radius: 20px; margin-bottom: 10px; font-family: 'Cinzel', serif; font-weight: bold; position: relative; display: inline-block; }
+    .aspect-badge.prav { background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,140,0,0.1)); color: #ffd700; border: 1px solid #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.2), inset 0 0 10px rgba(255,215,0,0.05); }
+    .aspect-badge.prav::before { content: '☀ '; }
+    .aspect-badge.nav { background: linear-gradient(135deg, rgba(128,0,32,0.2), rgba(60,0,15,0.15)); color: #cd5c5c; border: 1px solid #a52a2a; box-shadow: 0 0 15px rgba(128,0,32,0.3), inset 0 0 10px rgba(128,0,32,0.08); text-shadow: 0 0 8px rgba(205,92,92,0.4); }
+    .aspect-badge.nav::before { content: '☾ '; }
+    .aspect-badge.yav { background: linear-gradient(135deg, rgba(255,165,0,0.15), rgba(255,69,0,0.1)); color: #ffa500; border: 1px solid #ffa500; box-shadow: 0 0 15px rgba(255,165,0,0.2), inset 0 0 10px rgba(255,165,0,0.05); }
+    .aspect-badge.yav::before { content: '⚖ '; }
+    .aspect-badge.slav { background: linear-gradient(135deg, rgba(135,206,250,0.15), rgba(70,130,180,0.1)); color: #87cefa; border: 1px solid #87cefa; box-shadow: 0 0 15px rgba(135,206,250,0.2), inset 0 0 10px rgba(135,206,250,0.05); }
+    .aspect-badge.slav::before { content: '✦ '; }
+    .aspect-name { font-family: 'Cinzel', serif; font-size: 22px; font-weight: bold; letter-spacing: 4px; margin-bottom: 6px; text-shadow: 0 0 20px currentColor; }
+    .spread-card-scene .aspect-name { font-size: 16px; letter-spacing: 2px; }
+    .aspect-name.prav { color: #ffd700; }
+    .aspect-name.nav { color: #cd5c5c; text-shadow: 0 0 15px rgba(205,92,92,0.5), 0 0 30px rgba(128,0,32,0.3); }
+    .aspect-name.yav { color: #ffa500; }
+    .aspect-name.slav { color: #87cefa; }
+    .aspect-divider { width: 40%; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,168,83,0.4), transparent); margin: 0 auto 8px; }
+    .card-symbol-box { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0; }
+    .card-symbol { font-size: 56px; color: #d4a853; text-shadow: 0 0 25px rgba(212,168,83,0.3); line-height: 1; transition: transform 0.6s ease; font-family: 'Noto Serif', serif; }
+    .spread-card-scene .card-symbol { font-size: 42px; }
+    .card-symbol.small { font-size: 40px; color: #b89860; }
+    .spread-card-scene .card-symbol.small { font-size: 30px; }
+    .card-vs { font-size: 14px; color: #806040; font-family: 'Cinzel', serif; }
+    .card-bukvitsa-name { font-size: 15px; color: #e8c880; font-family: 'Cinzel', serif; margin-bottom: 2px; letter-spacing: 2px; }
+    .spread-card-scene .card-bukvitsa-name { font-size: 12px; }
+    .card-oldname { font-size: 13px; color: #a08050; margin-bottom: 3px; font-style: italic; }
+    .spread-card-scene .card-oldname { font-size: 11px; }
+    .card-numeric { font-size: 12px; color: #d4a853; font-family: 'Cinzel', serif; letter-spacing: 2px; margin-bottom: 6px; }
+    .spread-card-scene .card-numeric { font-size: 10px; letter-spacing: 1px; }
+    .card-body { font-size: 13px; color: #c8a050; margin-bottom: 4px; letter-spacing: 1px; font-weight: bold; }
+    .spread-card-scene .card-body { font-size: 10px; }
+    .card-prediction { font-size: 13px; color: #c8b090; line-height: 1.5; text-align: center; max-width: 230px; font-style: italic; }
+    .spread-card-scene .card-prediction { font-size: 11px; line-height: 1.4; max-width: 180px; }
+    .star-decoration { color: #d4a853; font-size: 11px; letter-spacing: 6px; margin: 6px 0; opacity: 0.5; }
+    .spread-card-scene .star-decoration { font-size: 9px; letter-spacing: 4px; }
+
+    /* === КНОПКИ === */
+    .oracle-btn { background: linear-gradient(135deg, #8b6914 0%, #d4a853 50%, #8b6914 100%); border: none; border-radius: 50px; padding: 14px 32px; font-family: 'Cinzel', serif; font-size: 15px; color: #1a0f0a; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(212,168,83,0.3); letter-spacing: 2px; margin: 0 4px; }
+    .oracle-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(212,168,83,0.5); }
+    .oracle-btn:active { transform: translateY(1px); }
+    .btn-secondary { background: transparent; border: 1px solid rgba(180,140,80,0.4); color: #d4a853; padding: 12px 24px; font-size: 13px; }
+    .btn-secondary:hover { background: rgba(180,140,80,0.1); border-color: #d4a853; }
+    .btn-spread { background: linear-gradient(135deg, rgba(135,206,250,0.2), rgba(70,130,180,0.15)); border: 1px solid rgba(135,206,250,0.5); color: #87cefa; }
+    .btn-spread:hover { background: rgba(135,206,250,0.15); box-shadow: 0 4px 20px rgba(135,206,250,0.3); }
+    .btn-spread.active { background: linear-gradient(135deg, rgba(135,206,250,0.3), rgba(70,130,180,0.2)); border-color: #87cefa; box-shadow: 0 0 20px rgba(135,206,250,0.4); }
+    .controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; position: relative; z-index: 1; flex-wrap: wrap; }
+    .hint { font-size: 11px; color: #605040; margin-top: 10px; font-style: italic; position: relative; z-index: 1; }
+
+    /* === СЕТКА === */
+    .grid-section { display: none; position: relative; z-index: 1; margin-top: 20px; }
+    .grid-section.active { display: block; }
+    .grid-title { font-family: 'Cinzel', serif; font-size: 18px; color: #d4a853; margin-bottom: 10px; letter-spacing: 3px; }
+    .grid-subtitle { font-size: 11px; color: #806040; margin-bottom: 8px; font-style: italic; }
+    .bukvitsa-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 460px; margin: 0 auto; padding: 12px; background: rgba(0,0,0,0.25); border-radius: 10px; border: 1px solid rgba(180,140,80,0.2); }
+    .grid-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(30,20,10,0.6); border: 1px solid rgba(180,140,80,0.15); border-radius: 8px; cursor: pointer; transition: all 0.3s ease; padding: 3px; }
+    .grid-cell:hover { background: rgba(180,140,80,0.18); border-color: #d4a853; transform: scale(1.1); z-index: 2; box-shadow: 0 0 18px rgba(212,168,83,0.25); }
+    .grid-cell.body-yav { border-color: rgba(220,60,60,0.5); background: rgba(220,60,60,0.08); }
+    .grid-cell.body-zhar { border-color: rgba(255,140,0,0.5); background: rgba(255,140,0,0.08); }
+    .grid-cell.body-nav { border-color: rgba(255,200,50,0.5); background: rgba(255,200,50,0.08); }
+    .grid-cell.body-klub { border-color: rgba(50,180,80,0.5); background: rgba(50,180,80,0.08); }
+    .grid-cell.body-kolob { border-color: rgba(60,140,220,0.5); background: rgba(60,140,220,0.08); }
+    .grid-cell.body-div { border-color: rgba(180,120,220,0.5); background: rgba(180,120,220,0.08); }
+    .grid-cell.body-svet { border-color: rgba(220,200,255,0.5); background: rgba(220,200,255,0.08); }
+    .grid-cell .cell-body { font-size: 7px; margin-top: 2px; letter-spacing: 0.5px; font-family: 'Cinzel', serif; }
+    .grid-cell.body-yav .cell-body { color: #dc3c3c; }
+    .grid-cell.body-zhar .cell-body { color: #ff8c00; }
+    .grid-cell.body-nav .cell-body { color: #ffc832; }
+    .grid-cell.body-klub .cell-body { color: #32b450; }
+    .grid-cell.body-kolob .cell-body { color: #3c8cdc; }
+    .grid-cell.body-div .cell-body { color: #b478dc; }
+    .grid-cell.body-svet .cell-body { color: #dcc8ff; }
+    .grid-cell .cell-symbol { font-size: 20px; color: #d4a853; line-height: 1; font-family: 'Noto Serif', serif; }
+    .grid-cell .cell-symbol-sm { font-size: 14px; color: #b89860; line-height: 1; margin-top: 2px; }
+    .grid-cell .cell-number { font-size: 8px; color: #806040; margin-top: 2px; font-family: 'Cinzel', serif; }
+    .grid-divider { grid-column: 1 / -1; text-align: center; padding: 6px 0; margin: 4px 0 2px 0; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 3px; border-radius: 4px; border: 1px solid; }
+    .grid-divider span { opacity: 0.9; }
+    .grid-divider.body-yav { background: rgba(220,60,60,0.12); color: #dc3c3c; border-color: rgba(220,60,60,0.3); }
+    .grid-divider.body-zhar { background: rgba(255,140,0,0.12); color: #ff8c00; border-color: rgba(255,140,0,0.3); }
+    .grid-divider.body-nav { background: rgba(255,200,50,0.12); color: #ffc832; border-color: rgba(255,200,50,0.3); }
+    .grid-divider.body-klub { background: rgba(50,180,80,0.12); color: #32b450; border-color: rgba(50,180,80,0.3); }
+    .grid-divider.body-kolob { background: rgba(60,140,220,0.12); color: #3c8cdc; border-color: rgba(60,140,220,0.3); }
+    .grid-divider.body-div { background: rgba(180,120,220,0.12); color: #b478dc; border-color: rgba(180,120,220,0.3); }
+    .grid-divider.body-svet { background: rgba(220,200,255,0.12); color: #dcc8ff; border-color: rgba(220,200,255,0.3); }
+    .body-legend { display: flex; flex-wrap: wrap; gap: 8px; max-width: 460px; margin: 8px auto 0; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid rgba(180,140,80,0.1); justify-content: center; }
+    .body-legend-item { font-size: 10px; color: #a08050; display: flex; align-items: center; gap: 4px; }
+    .body-legend-dot { width: 10px; height: 10px; border-radius: 2px; border: 1px solid; }
+    .legend-item { font-size: 10px; color: #806040; text-align: center; }
+    .legend-item span { color: #a08050; font-weight: bold; }
+
+    /* === ПОПАП === */
+    .detail-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #1a0f0a 0%, #2d1b0e 100%); border: 1px solid rgba(180,140,80,0.4); border-radius: 16px; padding: 24px; max-width: 420px; width: 90%; z-index: 100; box-shadow: 0 0 50px rgba(0,0,0,0.8); text-align: center; max-height: 85vh; }
+    .detail-popup-content { max-height: calc(85vh - 48px); overflow-y: auto; position: relative; z-index: 1; }
+    .detail-popup.active { display: block; }
+    .detail-popup::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 16px; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.4s ease; }
+    .detail-popup.glow-body-yav::before { opacity: 1; box-shadow: inset 0 0 60px rgba(220,60,60,0.25), inset 0 0 120px rgba(220,60,60,0.12); }
+    .detail-popup.glow-body-zhar::before { opacity: 1; box-shadow: inset 0 0 60px rgba(255,140,0,0.25), inset 0 0 120px rgba(255,140,0,0.12); }
+    .detail-popup.glow-body-nav::before { opacity: 1; box-shadow: inset 0 0 60px rgba(255,200,50,0.25), inset 0 0 120px rgba(255,200,50,0.12); }
+    .detail-popup.glow-body-klub::before { opacity: 1; box-shadow: inset 0 0 60px rgba(50,180,80,0.25), inset 0 0 120px rgba(50,180,80,0.12); }
+    .detail-popup.glow-body-kolob::before { opacity: 1; box-shadow: inset 0 0 60px rgba(60,140,220,0.25), inset 0 0 120px rgba(60,140,220,0.12); }
+    .detail-popup.glow-body-div::before { opacity: 1; box-shadow: inset 0 0 60px rgba(180,120,220,0.25), inset 0 0 120px rgba(180,120,220,0.12); }
+    .detail-popup.glow-body-svet::before { opacity: 1; box-shadow: inset 0 0 60px rgba(220,200,255,0.25), inset 0 0 120px rgba(220,200,255,0.12); }
+    .detail-popup.glow-body-yav { box-shadow: 0 0 30px rgba(220,60,60,0.4), 0 0 80px rgba(220,60,60,0.2); border-color: rgba(220,60,60,0.6); }
+    .detail-popup.glow-body-zhar { box-shadow: 0 0 30px rgba(255,140,0,0.4), 0 0 80px rgba(255,140,0,0.2); border-color: rgba(255,140,0,0.6); }
+    .detail-popup.glow-body-nav { box-shadow: 0 0 30px rgba(255,200,50,0.4), 0 0 80px rgba(255,200,50,0.2); border-color: rgba(255,200,50,0.6); }
+    .detail-popup.glow-body-klub { box-shadow: 0 0 30px rgba(50,180,80,0.4), 0 0 80px rgba(50,180,80,0.2); border-color: rgba(50,180,80,0.6); }
+    .detail-popup.glow-body-kolob { box-shadow: 0 0 30px rgba(60,140,220,0.4), 0 0 80px rgba(60,140,220,0.2); border-color: rgba(60,140,220,0.6); }
+    .detail-popup.glow-body-div { box-shadow: 0 0 30px rgba(180,120,220,0.4), 0 0 80px rgba(180,120,220,0.2); border-color: rgba(180,120,220,0.6); }
+    .detail-popup.glow-body-svet { box-shadow: 0 0 30px rgba(220,200,255,0.4), 0 0 80px rgba(220,200,255,0.2); border-color: rgba(220,200,255,0.6); }
+    .detail-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99; }
+    .detail-overlay.active { display: block; }
+    .detail-both-forms { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
+    .detail-form-box { display: flex; flex-direction: column; align-items: center; }
+    .detail-form-label { font-size: 9px; color: #806040; text-transform: uppercase; letter-spacing: 2px; font-family: 'Cinzel', serif; }
+    .detail-form-symbol { font-size: 52px; color: #d4a853; text-shadow: 0 0 15px rgba(212,168,83,0.3); line-height: 1; }
+    .detail-form-symbol.small { font-size: 38px; color: #b89860; }
+    .detail-vs { font-size: 14px; color: #806040; font-family: 'Cinzel', serif; }
+    .detail-name { font-family: 'Cinzel', serif; font-size: 18px; color: #e8c880; margin-bottom: 3px; }
+    .detail-oldname { font-size: 13px; color: #a08050; margin-bottom: 6px; font-style: italic; }
+    .detail-numeric { font-size: 13px; color: #d4a853; margin-bottom: 10px; letter-spacing: 2px; }
+    .detail-body { font-size: 11px; color: #8c7e9c; margin-bottom: 10px; letter-spacing: 1px; }
+    .detail-encyclopedia { font-size: 11px; color: #a08060; line-height: 1.5; text-align: left; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 10px; border-left: 2px solid rgba(212,168,83,0.3); }
+    .detail-encyclopedia-title { font-family: 'Cinzel', serif; font-size: 10px; color: #d4a853; margin-bottom: 4px; letter-spacing: 2px; }
+    .detail-aspect { margin: 8px 0; padding: 10px; border-radius: 8px; text-align: left; }
+    .detail-aspect.prav { background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.3); }
+    .detail-aspect.nav { background: rgba(128,0,32,0.1); border: 1px solid rgba(165,42,42,0.4); }
+    .detail-aspect.yav { background: rgba(255,165,0,0.08); border: 1px solid rgba(255,165,0,0.3); }
+    .detail-aspect.slav { background: rgba(135,206,250,0.1); border: 1px solid rgba(135,206,250,0.3); }
+    .detail-aspect-title { font-size: 11px; font-family: 'Cinzel', serif; letter-spacing: 2px; margin-bottom: 4px; }
+    .detail-aspect-title.prav { color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+    .detail-aspect-title.nav { color: #cd5c5c; text-shadow: 0 0 10px rgba(205,92,92,0.4), 0 0 20px rgba(128,0,32,0.2); }
+    .detail-aspect-title.yav { color: #ffa500; text-shadow: 0 0 10px rgba(255,165,0,0.3); }
+    .detail-aspect-title.slav { color: #87cefa; text-shadow: 0 0 10px rgba(135,206,250,0.3); }
+    .detail-aspect-text { font-size: 12px; color: #c8b090; line-height: 1.5; }
+    .detail-close { background: rgba(180,140,80,0.2); border: 1px solid rgba(180,140,80,0.4); border-radius: 20px; padding: 8px 24px; color: #d4a853; font-family: 'Cinzel', serif; font-size: 13px; cursor: pointer; transition: all 0.3s; margin-top: 10px; }
+    .detail-close:hover { background: rgba(180,140,80,0.3); }
+    @keyframes rotateCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes rotateCCW { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+    .corner-swastika { position: absolute; font-size: 22px; color: rgba(212,168,83,0.12); z-index: 0; }
+    .corner-swastika.tl { top: 10px; left: 10px; animation: rotateCW 15s linear infinite; }
+    .corner-swastika.tr { top: 10px; right: 10px; animation: rotateCCW 15s linear infinite; }
+    .corner-swastika.bl { bottom: 10px; left: 10px; animation: rotateCW 15s linear infinite; }
+    .corner-swastika.br { bottom: 10px; right: 10px; animation: rotateCCW 15s linear infinite; }
+
+    /* === АДАПТИВНОСТЬ === */
+    @media (max-width: 768px) {
+      .spread-card-scene { width: 160px; height: 260px; }
+      .spread-card-scene .card-symbol { font-size: 30px; }
+      .spread-card-scene .card-symbol.small { font-size: 22px; }
+      .spread-card-scene .aspect-name { font-size: 13px; }
+      .spread-card-scene .aspect-badge { font-size: 7px; padding: 3px 10px; }
+      .spread-card-scene .card-prediction { font-size: 8px; max-width: 140px; }
+      .spread-card-scene .card-front::after { font-size: 22px; }
+      .spread-label { font-size: 9px; }
+      .oracle-btn { padding: 12px 20px; font-size: 13px; }
+      .btn-secondary { padding: 10px 16px; font-size: 11px; }
+    }
+    @media (max-width: 560px) {
+      .spread-card-scene { width: 140px; height: 230px; }
+      .spread-card-scene .card-symbol { font-size: 26px; }
+      .spread-card-scene .card-symbol.small { font-size: 18px; }
+      .spread-card-scene .aspect-name { font-size: 11px; }
+      .spread-card-scene .card-prediction { font-size: 7px; max-width: 120px; }
+      .spread-card-scene .card-front::after { font-size: 18px; }
+      .spread-card-scene .card-front-label { font-size: 7px; letter-spacing: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="side-decoration left">
+  <span class="swastika cw">&#x534D;</span>
+  <span class="sun">&#x2600;</span>
+  <span class="swastika cw">&#x534D;</span>
+</div>
+<div class="side-decoration right">
+  <span class="swastika ccw">&#x5350;</span>
+  <span class="sun">&#x2600;</span>
+  <span class="swastika ccw">&#x5350;</span>
+</div>
+<div class="particles" id="particles"></div>
+<canvas id="starCanvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1;"></canvas>
+
+<div class="oracle-app">
+  <div class="corner-swastika tl">&#x534D;</div>
+  <div class="corner-swastika tr">&#x5350;</div>
+  <div class="corner-swastika bl">&#x534D;</div>
+  <div class="corner-swastika br">&#x5350;</div>
+
+  <div class="title">&#x2600; БУКВИЦА Оракул Матрица 7 тел &#x2600;</div>
+  <div class="subtitle">Коловрат 49 знаков Четверичность 196 — Правь, Навь, Явь, Славь</div>
+  <div class="glow-line"></div>
+
+  <!-- === РЕЖИМ ОДНОЙ КАРТЫ === -->
+  <div id="singleMode">
+    <div class="single-card-scene" id="cardScene">
+      <div class="card" id="tarotCard">
+        <div class="card-face card-front">
+          <div class="card-front-label">НАЖМИ ДЛЯ ЗНАКА</div>
+        </div>
+        <div class="card-face card-back" id="cardBack">
+          <div class="aspect-badge" id="aspectBadge">ОБРАЗ</div>
+          <div class="aspect-name" id="aspectName">ДАР</div>
+          <div class="aspect-divider"></div>
+          <div class="card-symbol-box">
+            <div class="card-symbol" id="cardSymbolCap">А</div>
+            <div class="card-vs">&#x25C8;</div>
+            <div class="card-symbol small" id="cardSymbolLow">а</div>
+          </div>
+          <div class="card-bukvitsa-name" id="cardBukvitsaName">АЗЪ</div>
+          <div class="card-oldname" id="cardOldName">Аჳъ</div>
+          <div class="card-numeric" id="cardNumeric">1 — Единъ</div>
+          <div class="card-body" id="cardBody"></div>
+          <div class="star-decoration">&#x2726; &#x2727; &#x2726;</div>
+          <div class="card-prediction" id="cardPrediction">Послание предков...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === РАСКЛАД 3 КАРТЫ === -->
+  <div class="spread-container" id="spreadMode">
+    <!-- Карта 1: Прошлое -->
+    <div class="spread-card-wrapper">
+      <div class="spread-label past">&#x263E; Прошлое</div>
+      <div class="spread-card-scene" id="cardScene1">
+        <div class="card" id="card1">
+          <div class="card-face card-front">
+            <div class="card-front-label">ПРОШЛОЕ</div>
+          </div>
+          <div class="card-face card-back" id="back1">
+            <div class="aspect-badge" id="aspectBadge1">ОБРАЗ</div>
+            <div class="aspect-name" id="aspectName1">ДАР</div>
+            <div class="aspect-divider"></div>
+            <div class="card-symbol-box">
+              <div class="card-symbol" id="cardSymbolCap1">А</div>
+              <div class="card-vs">&#x25C8;</div>
+              <div class="card-symbol small" id="cardSymbolLow1">а</div>
+            </div>
+            <div class="card-bukvitsa-name" id="cardBukvitsaName1">АЗЪ</div>
+            <div class="card-oldname" id="cardOldName1">Аჳъ</div>
+            <div class="card-numeric" id="cardNumeric1">1 — Единъ</div>
+            <div class="card-body" id="cardBody1"></div>
+            <div class="star-decoration">&#x2726; &#x2727; &#x2726;</div>
+            <div class="card-prediction" id="cardPrediction1">Послание предков...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Карта 2: Настоящее -->
+    <div class="spread-card-wrapper">
+      <div class="spread-label present">&#x2600; Настоящее</div>
+      <div class="spread-card-scene" id="cardScene2">
+        <div class="card" id="card2">
+          <div class="card-face card-front">
+            <div class="card-front-label">НАСТОЯЩЕЕ</div>
+          </div>
+          <div class="card-face card-back" id="back2">
+            <div class="aspect-badge" id="aspectBadge2">ОБРАЗ</div>
+            <div class="aspect-name" id="aspectName2">ДАР</div>
+            <div class="aspect-divider"></div>
+            <div class="card-symbol-box">
+              <div class="card-symbol" id="cardSymbolCap2">А</div>
+              <div class="card-vs">&#x25C8;</div>
+              <div class="card-symbol small" id="cardSymbolLow2">а</div>
+            </div>
+            <div class="card-bukvitsa-name" id="cardBukvitsaName2">АЗЪ</div>
+            <div class="card-oldname" id="cardOldName2">Аჳъ</div>
+            <div class="card-numeric" id="cardNumeric2">1 — Единъ</div>
+            <div class="card-body" id="cardBody2"></div>
+            <div class="star-decoration">&#x2726; &#x2727; &#x2726;</div>
+            <div class="card-prediction" id="cardPrediction2">Послание предков...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Карта 3: Будущее -->
+    <div class="spread-card-wrapper">
+      <div class="spread-label future">&#x2600; Будущее</div>
+      <div class="spread-card-scene" id="cardScene3">
+        <div class="card" id="card3">
+          <div class="card-face card-front">
+            <div class="card-front-label">БУДУЩЕЕ</div>
+          </div>
+          <div class="card-face card-back" id="back3">
+            <div class="aspect-badge" id="aspectBadge3">ОБРАЗ</div>
+            <div class="aspect-name" id="aspectName3">ДАР</div>
+            <div class="aspect-divider"></div>
+            <div class="card-symbol-box">
+              <div class="card-symbol" id="cardSymbolCap3">А</div>
+              <div class="card-vs">&#x25C8;</div>
+              <div class="card-symbol small" id="cardSymbolLow3">а</div>
+            </div>
+            <div class="card-bukvitsa-name" id="cardBukvitsaName3">АЗЪ</div>
+            <div class="card-oldname" id="cardOldName3">Аჳъ</div>
+            <div class="card-numeric" id="cardNumeric3">1 — Единъ</div>
+            <div class="card-body" id="cardBody3"></div>
+            <div class="star-decoration">&#x2726; &#x2727; &#x2726;</div>
+            <div class="card-prediction" id="cardPrediction3">Послание предков...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="oracle-btn" id="drawBtn" onclick="drawBukvitsa()">&#x2726; ПОЛУЧИТЬ ЗНАК &#x2726;</button>
+    <button class="oracle-btn btn-spread" id="spreadBtn" onclick="toggleSpreadMode()">&#x25C8; РАСКЛАД 3 КАРТЫ</button>
+    <button class="oracle-btn btn-secondary" id="toggleBtn" onclick="toggleGrid()">&#x1F4DC; СЕТКА</button>
+  </div>
+ <div class="hint" id="hintText">Сосредоточься на вопросе и нажми кнопку</div>
+
+  <div class="grid-section" id="gridSection">
+    <div class="grid-title">&#x25C8; СВЯЩЕННАЯ СЕТКА 7&#xD7;7 &#x25C8;</div>
+    <div class="grid-subtitle">Нажми на буквицу для всех аспектов</div>
+    <div class="bukvitsa-grid" id="bukvitsaGrid"></div>
+  </div>
+</div>
+
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-popup" id="detailPopup">
+  <div class="detail-popup-content">
+    <div class="detail-both-forms">
+      <div class="detail-form-box">
+        <div class="detail-form-label">Устав</div>
+        <div class="detail-form-symbol" id="detailSymbolCap"></div>
+      </div>
+      <div class="detail-vs">&#x25C8;</div>
+      <div class="detail-form-box">
+        <div class="detail-form-label">Скоропись</div>
+        <div class="detail-form-symbol small" id="detailSymbolLow"></div>
+      </div>
+    </div>
+    <div class="detail-name" id="detailName"></div>
+    <div class="detail-oldname" id="detailOldname"></div>
+    <div class="detail-numeric" id="detailNumeric"></div>
+    <div class="detail-body" id="detailBody"></div>
+    <div class="detail-encyclopedia">
+      <div class="detail-encyclopedia-title">&#x25C8; ОБРАЗЫ ПРЕДКОВ &#x25C8;</div>
+      <div id="detailEncyclopedia"></div>
+    </div>
+    <div class="detail-aspect slav">
+      <div class="detail-aspect-title slav">&#x2726; Мир Предков (Славь)</div>
+      <div class="detail-aspect-text" id="detailSlav"></div>
+    </div>
+    <div class="detail-aspect prav">
+      <div class="detail-aspect-title prav">&#x2600; Светлое Положение (Правь)</div>
+      <div class="detail-aspect-text" id="detailPrav"></div>
+    </div>
+    <div class="detail-aspect yav">
+      <div class="detail-aspect-title yav">&#x2696; Состояние Лада (Явь)</div>
+      <div class="detail-aspect-text" id="detailYav"></div>
+    </div>
+    <div class="detail-aspect nav">
+      <div class="detail-aspect-title nav">&#x263E; Теневое Положение (Навь)</div>
+      <div class="detail-aspect-text" id="detailNav"></div>
+    </div>
+    <button class="detail-close" onclick="closeDetail()">ЗАКРЫТЬ</button>
+  </div>
+</div>
+
+<script>
+
+const bukvitsy = [
+  { symbolCap: "А", symbolLow: "а", oldName: "Аз", name: "Аჳъ", number: 1, numeric: "1 — Единица", body: "🔴 Явье Тело (Плоть)",
+ encyclopedia: "Азъ — начало всего сущего, первозданная воля и искра божественного разума, открывающая путь познания себя.",
+    prav: "ИСТОК. Чистая воля, начало пути, осознание себя божественной искрой. Ты — творец своей судьбы.",
+    nav: "ЭГОИЗМ. Гордыня, духовная слепота, отрицание высших законов. Время смириться.",
+    yav: "СОТВОРЧЕСТВО. Слияние личной воли с силой созидания здесь и сейчас. Действуй.",
+    slav: "БЛАГОДАРНОСТЬ. Ситуация решается через признание опыта души и славление Рода." },
+  { symbolCap: "Б", symbolLow: "б", oldName: "Боги (Буки)", name: "БОГИ", number: 2, numeric: "—", body: "🔴 Явье Тело (Плоть)",
+ encyclopedia: "Боги — знак высших сил и родового покровительства, напоминание о связи между небом и землёй.",
+    prav: "ПОКРОВИТЕЛЬСТВО. Прямой совет от высших сил, верный ориентир. Слушай знаки.",
+    nav: "БЕЗВЕРИЕ. Страх перед будущим, разрыв связи с Тонким миром. Верни веру.",
+    yav: "РОДОВОЙ КАНАЛ. Осознание себя живым звеном в цепи предков. Продолжай традицию.",
+    slav: "ПРИСУТСТВИЕ. Боги уже ведут тебя. Отпусти контроль и прояви почтение." },
+  { symbolCap: "В", symbolLow: "в", oldName: "Вѣди (Веди)", name: "ВЕДИ", number: 3, numeric: "2 — Два", body: "🔴 Явье Тело (Плоть)",
+  encyclopedia: "Веди — воплощение мудрости веков, знания, переданного от предков через кровь и опыт.",
+    prav: "МУДРОСТЬ. Глубинное понимание космических и земных законов. Ты знаешь путь.",
+    nav: "НЕВЕЖЕСТВО. Поверхностность ума, нежелание учиться на ошибках. Время прозреть.",
+    yav: "ВЕДАНЬЕ. Применение высших знаний в повседневных делах. Знание — в действии.",
+    slav: "ПАМЯТЬ КРОВИ. Ответ придёт как древнее интуитивное воспоминание предков." },
+  { symbolCap: "Г", symbolLow: "г", oldName: "Глаголи", name: "ГЛАГОЛИ", number: 4, numeric: "3 — Три", body: "🔴 Явье Тело (Плоть)",
+encyclopedia: "Глаголи — сила живого слова, способная творить и разрушать, вдохновлять и наставлять.",
+    prav: "ТРАНСЛЯЦИЯ. Уверенное самовыражение, передача знаний, чистый поток слова.",
+    nav: "ИСКАЖЕНИЕ. Сплетни, пустословие, разрушительные речи. Молчи, если не правда.",
+    yav: "ЖИВОЕ СЛОВО. Способность вдохновлять речью и менять реальность. Говори с любовью.",
+    slav: "МОЛИТВА-СЛАВЛЕНИЕ. Обратись к Высшему с благодарным словом, и хаос отступит." },
+  { symbolCap: "Д", symbolLow: "д", oldName: "Добро", name: "ДОБРО", number: 5, numeric: "4 — Четыре", body: "🔴 Явье Тело (Плоть)",
+  encyclopedia: "Добро — символ накопления блага, духовного и земного, созидания и щедрости.",
+    prav: "СОЗИДАНИЕ. Накопление духовного и материального блага, развитие, рост.",
+    nav: "РАЗРУШЕНИЕ. Жажда наживы, эгоцентризм, финансовый кризис. Отпусти жадность.",
+    yav: "БЛАГОДЕЯНИЕ. Гармония между духовными ценностями и земным достатком. Делись.",
+    slav: "ДАР РОДА. Ситуация разрешится через неожиданную помощь из твоего древа." },
+  { symbolCap: "Є", symbolLow: "є", oldName: "Єсть", name: "ЕСТЬ", number: 6, numeric: "5 — Пять", body: "🔴 Явье Тело (Плоть)",
+  encyclopedia: "Есть — знак присутствия здесь и сейчас, принятия материального мира во всей его полноте.",
+    prav: "БЫТИЕ. Жизнь в материальном мире, принятие физической реальности. Ты здесь.",
+    nav: "ЗАСТРЕВАНИЕ. Приземлённость, потакание низшим инстинктам. Поднимись выше.",
+    yav: "МАТЕРИАЛИЗАЦИЯ. Наполнение плотного мира высокими смыслами. Твори красоту.",
+    slav: "ОСВЯЩЕНИЕ. Обычные вещи сейчас несут сакральный урок духа. Видь знаки." },
+  { symbolCap: "Ԑ", symbolLow: "ԑ", oldName: "Ԑсмь", name: "ЕСМЬ", number: 7, numeric: "—", body: "🔴 Явье Тело (Плоть)",
+  encyclopedia: "Есмь — ключ к многомерности бытия, выход за рамки видимого и познание сути вещей.",
+    prav: "МНОГОМЕРНОСТЬ. Выход сознания за рамки трёхмерного пространства. Раскрой глаза.",
+    nav: "СЛЕПОТА. Жёсткое отрицание невидимого, страх тонких энергий. Не бойся тьмы.",
+    yav: "ЦЕЛОСТНОСТЬ. Точка сборки, удержание всех граней бытия. Ты целостен.",
+    slav: "ВНЕ ВРЕМЕНИ. Душа соприкоснулась с вечностью. Всё идёт по Высшему плану." },
+  { symbolCap: "Ж", symbolLow: "ж", oldName: "Животъ Жива", name: "ЖИВОТЪ", number: 8, numeric: "—", body: "🟠 Жарье Тело",
+  encyclopedia: "Животъ — носитель жизненной силы, крепости духа и плодородия творческого огня.",
+    prav: "СИЛА ЖИЗНИ. Крепкое здоровье, мощный творческий потенциал. Ты полон сил.",
+    nav: "УВЯДАНИЕ. Апатия, застой сил, потеря ориентиров. Время ожить заново.",
+    yav: "ЖИЗНЕННОСТЬ. Превращение стагнации в созидательный импульс. Двигайся.",
+    slav: "БЕССМЕРТИЕ. Твоя искра жизни вечна, предки передают импульс исцеления." },
+  { symbolCap: "S", symbolLow: "s", oldName: "Зело (Дзело)", name: "SѣЛО", number: 9, numeric: "6 — Шесть", body: "🟠 Жарье Тело",
+  encyclopedia: "Зело — знак неизведанного, смелого прорыва границ и обретения сверхвозможностей.",
+    prav: "НЕИЗВЕДАННОЕ. Смелый шаг в неизвестность, сверхвозможности. Рискни.",
+    nav: "ХАОС. Избыток неконтролируемых эмоций, разрушающий границы. Укроти стихию.",
+    yav: "ОСВОЕНИЕ. Спокойное превращение тайн в личную силу. Ты справишься.",
+    slav: "ВЫСШИЙ УРОК. Ситуация дана для ковки духа, поблагодари за сложность." },
+  { symbolCap: "Ӡ", symbolLow: "ӡ", oldName: "Ӡємлѧ (Земля)", name: "ӠЄМЛѦ", number: 10, numeric: "7 — Семь", body: "🟠 Жарье Тело",
+  encyclopedia: "Земля — свещенная опора, плодородная матерь, дающая корни и стабильность.",
+    prav: "ОПОРА. Плотный фундамент, стабильность, родной дом. Ты на своём месте.",
+    nav: "ЗЫБКОСТЬ. Потеря опор, страх нищеты, неуверенность. Укоренись заново.",
+    yav: "ЗАЗЕМЛЕНИЕ. Умение крепко стоять на ногах, взращивая земные плоды. Трудись.",
+    slav: "СВЯТАЯ МАТЬ. Духи Земли защищают тебя, ты в безопасности." },
+  { symbolCap: "И", symbolLow: "и", oldName: "Ижє (Иже)", name: "ИЖЄ", number: 11, numeric: "8 — Осьмь", body: "🟠 Жарье Тело",
+  encyclopedia: "Иже — символ равновесия и союза, слияния противоположностей в гармоничное целое.",
+    prav: "РАВНОВЕСИЕ. Обретение лада, истинный союз равных частей. Гармония.",
+    nav: "РАСКОЛ. Ссоры, внутренний дисбаланс, борьба противоположностей. Примирись.",
+    yav: "ПРИМИРЕНИЕ. Нахождение мудрого компромисса в материальных делах. Ищи середину.",
+    slav: "ЛУЧ СОГЛАСИЯ. Божественные весы выравниваются через внутреннее спокойствие." },
+  { symbolCap: "İ", symbolLow: "i", oldName: "İжєи (Ижеи)", name: "ИЖЕИ", number: 12, numeric: "10 — Десять", body: "🟠 Жарье Тело",
+  encyclopedia: "Ижеи — вертикальный поток света, прямой канал связи с мудростью Рода и Неба.",
+    prav: "ПОТОК СВЕТА. Вертикальный чистый луч знаний напрямую от Рода. Прими.",
+    nav: "ИЗОЛЯЦИЯ. Одиночество ума, блуждание в ментальных концепциях. Выйди наружу.",
+    yav: "ПРОВОДНИК. Воплощение космических озарений в земные дела. Делись светом.",
+    slav: "ВЕРТИКАЛЬ. Напрямую обратись к памяти Первопредков, ответ уже в тебе." },
+  { symbolCap: "Ї", symbolLow: "ї", oldName: "Їнить", name: "ЇНИТЬ", number: 13, numeric: "—", body: "🟠 Жарье Тело",
+  encyclopedia: "Инить — знак соборности, единства семьи и рода, крепкой общинной нити.",
+    prav: "ОБЩИНА. Согласие в семье, единое родовое поле. Единство.",
+    nav: "ОТЧУЖДЕНИЕ. Разрыв связей, эгоистичное бегство из круга близких. Вернись.",
+    yav: "КОЛЛЕКТИВНЫЙ ТРУД. Совместное созидание без потери индивидуальности. Вместе.",
+    slav: "СОБОРНОСТЬ. Твои ушедшие предки стоят за твоим правым и левым плечом." },
+  { symbolCap: "Ћ", symbolLow: "ћ", oldName: "Ћєрвь (Гервь)", name: "ГЕРВЬ", number: 14, numeric: "90 — Девятьдесят", body: "🟠 Жарье Тело",
+  encyclopedia: "Гервь — объединение разрозненного, поиск подобий и построение целостной картины мира.",
+    prav: "ОБЪЕДИНЕНИЕ. Объёмность ума, поиск подобий и связей во Вселенной. Видь целое.",
+    nav: "ЗАШОРЕННОСТЬ. Узкий догматичный взгляд, жёсткие рамки. Расширь горизонты.",
+    yav: "МАСШТАБИРОВАНИЕ. Сбор разрозненных частей опыта в рабочую систему. Собери.",
+    slav: "ЗАКОН ПОДОБИЯ. Что внутри, то и снаружи. Измени дух — изменится мир." },
+  { symbolCap: "К", symbolLow: "к", oldName: "Како", name: "КАКО", number: 15, numeric: "20 — Двудесять", body: "🟡 Навье Тело",
+  encyclopedia: "Како — вопрос и ответ одновременно, закон подобия и гармонии человека с мирозданием.",
+    prav: "СВЯЗЬ. Нахождение гармонии человека с окружающим миром и силами. Настройся.",
+    nav: "ОГРАНИЧЕННОСТЬ. Неспособность выйти за пределы текущего понимания. Раздвинь рамки.",
+    yav: "СРАВНЕНИЕ. Построение системы через поиск общих законов. Ищи закономерности.",
+    slav: "ПРАВИЛО СИСТЕМЫ. Ситуация выстраивается по закону причинно-следственной матрицы." },
+  { symbolCap: "Л", symbolLow: "л", oldName: "Людїє (Людие)", name: "ЛЮДИЄ", number: 16, numeric: "30 — Сорокъ", body: "🟡 Навье Тело",
+  encyclopedia: "Людие — символ человечности, доброжелательства и осознанного общения.",
+    prav: "СОПРИКОСНОВЕНИЕ. Доброжелательность, мир осознанных людей. Открывайся.",
+    nav: "ТОЛПА. Потеря лица, безликий стадный инстинкт, внушаемость. Будь собой.",
+    yav: "ЧЕЛОВЕЧНОСТЬ. Умение оставаться Собой, помогая обществу. Сохраняй лицо.",
+    slav: "НАРОДНЫЙ ДУХ. Поддержка приходит от большой общности людей, верь в добро." },
+  { symbolCap: "М", symbolLow: "м", oldName: "МЫСЛЕТЕ", name: "Мъыслѣтѣ", number: 17, numeric: "40 — Сорокъ", body: "🟡 Навье Тело",
+  encyclopedia: "Мыслете — чистота замысла, ясность ума и способность структурировать хаос.",
+    prav: "ЯСНОСТЬ. Рождение чистого замысла, мудрость, крепкая логика. Мысли ясно.",
+    nav: "ЗАСТОЙ. Ментальный тупик, пустые думы без вектора. Найди фокус.",
+    yav: "ОСОЗНАННОСТЬ. Перевод хаотичных мыслей в чёткий план. Структурируй.",
+    slav: "ДУМА ПРЕДКОВ. Твоим разумом сейчас руководит вековая мудрость поколений." },
+  { symbolCap: "Н", symbolLow: "н", oldName: "Нашъ", name: "НАШЪ", number: 18, numeric: "50 — Пятьдесят", body: "🟡 Навье Тело",
+  encyclopedia: "Нашъ — родное пространство, защита предков и сила корней, удерживающая в пути.",
+    prav: "НАСЛЕДИЕ. Родное внутреннее пространство, защита предков. Ты дома.",
+    nav: "ЧУЖЕРОДНОСТЬ. Потеря связи с корнями, внутреннее одиночество. Вспомни корни.",
+    yav: "ПРИНЯТИЕ КОРНЕЙ. Осознание силы своей семьи и интеграция её опыта. Примери.",
+    slav: "РОДОВАЯ ЧЕСТЬ. Поступай так, чтобы предкам не было стыдно, тебя ведут." },
+  { symbolCap: "О", symbolLow: "о", oldName: "Онъ", name: "ОНЪ", number: 19, numeric: "70 — Семьдесят", body: "🟡 Навье Тело",
+  encyclopedia: "Онъ — светлый канон, высший порядок, проявление Творца в каждом мгновении.",
+    prav: "СВЯЩЕННЫЙ КАНОН. Высший порядок, проявление Создателя. Следуй закону.",
+    nav: "ЕРЕСЬ. Нарушение законов Вселенной, утеря ориентиров. Вернись на путь.",
+    yav: "ПРАВЕДНОСТЬ. Жизнь в полном ладу с космическими принципами. Будь честен.",
+    slav: "БОЖЕСТВЕННЫЙ ПОКРОВ. Ты под полной невидимой защитой от любого зла." },
+  { symbolCap: "П", symbolLow: "п", oldName: "Покои", name: "ПОКОЙ", number: 20, numeric: "80 — Осемьдесят", body: "🟡 Навье Тело",
+  encyclopedia: "Покои — точка внутреннего покоя, гармония, где собираются силы для нового рывка.",
+    prav: "ГАРМОНИЯ. Остановка бега, внутренний покой, сбор сил. Отдохни.",
+    nav: "ЛЕНОСТЬ. Апатия, стагнация, глухой застой, страх действий. Проснись.",
+    yav: "ТОЧКА БАЛАНСА. Спокойствие ума посреди самого яростного шторма. Держись.",
+    slav: "ТИШИНА СЛАВИ. Всё суетное уйдёт. Ответ придёт только в абсолютном покое." },
+  { symbolCap: "Р", symbolLow: "р", oldName: "Рѣци (Реци)", name: "РЕЦИ", number: 21, numeric: "100 — Сотня", body: "🟡 Навье Тело",
+  encyclopedia: "Реци — сила правдивого слова, способная структурировать реальность и творить судьбу.",
+    prav: "РЕЧЕНЬЕ. Сила правдивого слова, структурирование реальности. Говори истину.",
+    nav: "КРИВДА. Ложь, манипуляция, пустословие, искажение фактов. Молчи, если лжёшь.",
+    yav: "МАНИФЕСТАЦИЯ. Смелое заявление миру о своих истинных намерениях. Объяви.",
+    slav: "ЗАГОВОР СИЛЫ. Твоё слово сейчас имеет силу молитвы, проси созидательное." },
+  { symbolCap: "С", symbolLow: "с", oldName: "Слово", name: "СЛОВО", number: 22, numeric: "200 — Двести", body: "🟢 Клубье Тело",
+  encyclopedia: "Слово — рождение идеи, момент, когда мысль обретает плотность и форму.",
+    prav: "РОЖДЕНИЕ ИДЕИ. Мысль обретает плотность и первую форму. Зачиняй.",
+    nav: "ИЛЛЮЗИЯ. Пустые обещания, слова на ветер, обман надежд. Будь искренен.",
+    yav: "РЕАЛИЗАЦИЯ. Точное воплощение задуманного в физический объект. Делай.",
+    slav: "ПРОРОЧЕСТВО. Будь внимателен к случайным фразам — это весть от Рода." },
+  { symbolCap: "Т", symbolLow: "т", oldName: "Твѣрдо (Твердо)", name: "ТВЕРДО", number: 23, numeric: "300 — Три сотни", body: "🟢 Клубье Тело",
+  encyclopedia: "Твердо — незыблемость намерений, твёрдость духа и надёжность как щит.",
+    prav: "НАДЕЖНОСТЬ. Прочность намерений, незыблемая опора духа. Стой твёрдо.",
+    nav: "ЖЕСТОКОСТЬ. Гордыня, негибкость мышления, упрямство. Смягчись.",
+    yav: "ГИБКАЯ СТОЙКОСТЬ. Умение держать удар, сохраняя внутреннюю мягкость. Гнись, но не ломайся.",
+    slav: "ДУХОВНЫЙ ЩИТ. Твоя внутренняя правда — броня, которую ничто не пробьёт." },
+  { symbolCap: "У", symbolLow: "у", oldName: "Укъ", name: "УКЪ", number: 24, numeric: "400 — Четыре сотни", body: "🟢 Клубье Тело",
+  encyclopedia: "Укъ — сближение душ, сострадание и умение находить точки соприкосновения.",
+    prav: "СБЛИЖЕНИЕ. Нахождение точек соприкосновения, сострадание. Открой сердце.",
+    nav: "РАЗДОРОЖЬЕ. Эгоизм, разобщённость, нежелание слушать. Услышь другого.",
+    yav: "КОНСОЛИДАЦИЯ. Объединение разных мнений в общую силу. Собери вокруг себя.",
+    slav: "ПРИТЯЖЕНИЕ РОДНЫХ. Твои духовные соратники и истинные друзья уже близко." },
+  { symbolCap: "Ɣ", symbolLow: "ɣ", oldName: "Оɣкъ", name: "ОУКЪ", number: 25, numeric: "400 — Оук", body: "🟢 Клубье Тело",
+  encyclopedia: "Оукъ — интуиция, тонкое чутьё сердца, слышание скрытого за гранью слов.",
+    prav: "ИНТУИЦИЯ. Слышание сердцем, глубинная вера, тонкое чутье. Доверься.",
+    nav: "ЧЕРСТВОСТЬ. Духовная сухость, недоверие к себе и знакам. Раскройся.",
+    yav: "ЯСНОВИДЕНИЕ. Полный лад между разумом и сердцем. Слушай оба.",
+    slav: "ОТКРОВЕНИЕ ДУШИ. Предки открывают твоё внутреннее зрение, верь первому чувству." },
+  { symbolCap: "Ф", symbolLow: "ф", oldName: "Фѣртъ", name: "ФЕРТЪ", number: 26, numeric: "500 — Пятьсот", body: "🟢 Клубье Тело",
+  encyclopedia: "Фертъ — благородство духа, защита чести и внутреннее право выше земных страстей.",
+    prav: "БЛАГОРОДСТВО. Защита чести, благородные поступки, внутреннее право. Будь выше.",
+    nav: "ТЩЕСЛАВИЕ. Гордыня, хвастовство, надменное отношение. Смирить гордыню.",
+    yav: "ВЕЛИЧИЕ ДУХА. Спокойное достоинство без потребности доказывать. Просто будь.",
+    slav: "СЛАВА РОДУ. Поступок, который ты совершишь, укрепит силу всего твоего древа." },
+  { symbolCap: "Х", symbolLow: "х", oldName: "ХИЕРЪ (Хиер)", name: "Хѣръ", number: 27, numeric: "600 — Шестьсот", body: "🟢 Клубье Тело",
+  encyclopedia: "Херъ — перекрёсток миров, точка лада и гармоничного завершения циклов.",
+    prav: "ЛАД ВСЕЛЕННОЙ. Пересечение путей, гармоничное завершение. Всё сходится.",
+    nav: "ПЕРЕЧЁРКИВАНИЕ. Разрыв связей, крах планов, хаос. Пережди бурю.",
+    yav: "ПЕРЕКРЁСТОК. Осознание кризиса как точки выбора нового пути. Выбирай.",
+    slav: "ПЕРЕСЕЧЕНИЕ МИРОВ. Посмотри на ситуацию с высоты птичьего полёта, всё сбалансировано." },
+  { symbolCap: "Ѿ", symbolLow: "ѿ", oldName: "ОТ", name: "Отъ", number: 28, numeric: "800 — Восемьсот", body: "🟢 Клубье Тело",
+  encyclopedia: "Отъ — вершина достижения, финальная точка, куда устремляется всякий путь.",
+    prav: "ДОСТИЖЕНИЕ. Вершина, финальная победная точка, цель. Ты на вершине.",
+    nav: "БЕСЦЕЛЬНОСТЬ. Блуждание по кругу, распыление сил на мелочи. Сфокусируйся.",
+    yav: "УСТРЕМЛЕНИЕ. Чёткая фокусировка на главном, движение к цели. Вперёд.",
+    slav: "ВЫСШИЙ ВЕКТОР. Твоя цель одобрена на духовном плане, двигайся без сомнений." },
+  { symbolCap: "Ц", symbolLow: "ц", oldName: "Ци", name: "ЦИ", number: 29, numeric: "900 — Девятьсот", body: "🔵 Колобье Тело",
+  encyclopedia: "Ци — живой источник, ключевая энергия, пробивающаяся сквозь любые преграды.",
+    prav: "ИСТОЧНИК. Ключевая жизненная энергия, прорывные идеи, фонтан сил. Черпай.",
+    nav: "ЗАГРЯЗНЕНИЕ. Осквернение помыслов, упадок внутренних сил. Очистись.",
+    yav: "ЦЕЛЕБНОСТЬ. Очищение пространства от накопленного негатива. Вычисти.",
+    slav: "ЧИСТЫЙ РОДНИК. Дух предков омывает твой путь, сбрасывай всё старое." },
+  { symbolCap: "Ч", symbolLow: "ч", oldName: "ЧЕРВАЛЬ", name: "Чѣрвль", number: 30, numeric: "—", body: "🔵 Колобье Тело",
+  encyclopedia: "Червль — красота и чистота рубежей, защита изначальной природной чести.",
+    prav: "ЧИСТОТА. Защита рубежей, изначальная природная красота и честь. Береги.",
+    nav: "УЯЗВИМОСТЬ. Нарушение личных границ, осквернение, слабость. Укрепи стены.",
+    yav: "ОБЕРЕЖЕСТВО. Уверенная и мягкая защита своего пространства. Стой на страже.",
+    slav: "РУБЕЖ СЛАВИ. Предки выставили невидимый заслон вокруг тебя, ты вне зоны досягаемости." },
+  { symbolCap: "Ш", symbolLow: "ш", oldName: "Ша", name: "ША", number: 31, numeric: "14", body: "🔵 Колобье Тело",
+  encyclopedia: "Ша — тишина и широта, выход за рамки земного и прикосновение к вечному.",
+    prav: "ТИШИНА. Широта скрытых возможностей, выход за земные рамки. Раскройся.",
+    nav: "ТЕСНОТА. Ограничения ума, рамки социума, невозможность вздохнуть. Вырвись.",
+    yav: "ПРОСТРАНСТВО. Расширение горизонтов, создание места для нового. Расти.",
+    slav: "ВЕЛИКИЙ ПОКОЙ. Раствори все страхи в изначальной пустоте, оттуда родится сила." },
+  { symbolCap: "Щ", symbolLow: "щ", oldName: "Щта", name: "ЩТА", number: 32, numeric: "15", body: "🔵 Колобье Тело",
+  encyclopedia: "Щта — прочная почва, нерушимый фундамент, на котором строится судьба.",
+    prav: "ПРОЧНАЯ ПОЧВА. Надёжная основа, защита структуры, уверенность. Ты на твёрдом.",
+    nav: "ЗЫБКОСТЬ. Размытые ориентиры, потеря опор, хаос. Найди точку опоры.",
+    yav: "УКОРЕНЕНИЕ. Создание стабильной базы для долгосрочного развития. Закладывай фундамент.",
+    slav: "КРЕПОСТЬ РОДА. Твоя структура поддерживается нерушимой вековой силой поколений." },
+  { symbolCap: "Ъ", symbolLow: "ъ", oldName: "ЕРЪ", name: "Єръ", number: 33, numeric: "—", body: "🔵 Колобье Тело",
+  encyclopedia: "Еръ — творческое созидание, действие наяву, кузня, где куётся будущее.",
+    prav: "СОЗИДАНИЕ. Творческий процесс прямо сейчас, действие наяву. Твори.",
+    nav: "НЕДОДЕЛАННОСТЬ. Брошенные дела, лень, отсутствие воли дойти до конца. Доведи.",
+    yav: "ТРУД. Концентрация сил на текущем моменте, завершение начатого. Работай.",
+    slav: "КУЗНЯ ДУХА. Каждый твой шаг сейчас переписывает судьбу в лучшую сторону." },
+  { symbolCap: "ЪІ", symbolLow: "ъı", oldName: "Еры", name: "Єръı", number: 34, numeric: "1 млрд", body: "🔵 Колобье Тело",
+  encyclopedia: "Еры — единство мира, крепкая связь разных стихий в одном целом.",
+    prav: "ЕДИНСТВО. Сила союза, крепкая связь разных элементов. Соединяй.",
+    nav: "РАЗДРОБЛЕННОСТЬ. Споры, внутренние противоречия, раскол. Помири.",
+    yav: "СООБЩЕСТВО. Нахождение гармонии в разнообразии мнений. Объединяй.",
+    slav: "КРУГ СЛАВЛЕНИЯ. Объединись с единомышленниками духовно, вместе вы непобедимы." },
+  { symbolCap: "Ь", symbolLow: "ь", oldName: "ЕРЬ", name: "Єрь", number: 35, numeric: "—", body: "🔵 Колобье Тело",
+  encyclopedia: "Ерь — скрытый потенциал, мягкое прорастание нового из глубин бытия.",
+    prav: "ИСТОК ЖИЗНИ. Природный скрытый потенциал, мягкое прорастание. Расти.",
+    nav: "СТАГНАЦИЯ. Закопанный талант, упущенный шанс, угасание сил. Пробуди.",
+    yav: "РАСКРЫТИЕ. Создание идеальных условий для проявления способностей. Покажи себя.",
+    slav: "ПРОБУЖДЕНИЕ. Родовая искра вспыхивает в тебе, давая силы для рывка." },
+  { symbolCap: "Ѣ", symbolLow: "ѣ", oldName: "Ять", name: "ѦТЬ", number: 36, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "Ять — божественный луч, соединяющий земное и небесное в одной точке.",
+    prav: "БОЖЕСТВЕННЫЙ ЛУЧ. Полная гармония земного и небесного. Слейся.",
+    nav: "ПРИЗЕМЛЁННОСТЬ. Жёсткий материализм, полное отрицание духовного. Поднимись.",
+    yav: "ПРАКТИЧЕСКАЯ МУДРОСТЬ. Применение высших законов в обычных делах. Живи мудро.",
+    slav: "ДУХОВНЫЙ МОСТ. Предки выстраивают для тебя самый безопасный и верный путь." },
+  { symbolCap: "Ю", symbolLow: "ю", oldName: "Юнь (Юс)", name: "Юнъ", number: 37, numeric: "1620", body: "🧿 Дивье Тело",
+  encyclopedia: "Юнъ — свобода духа, выход за пределы, новаторство и юная сила.",
+    prav: "СВОБОДА. Движение вне потока, выход за рамки, новаторство. Лети.",
+    nav: "ИЗГОЙСТВО. Потеря связи с родом, хаотичные метания без прикаяния. Найди дом.",
+    yav: "НЕЗАВИСИМОСТЬ. Умение идти своим путём, уважая традиции. Будь свободен.",
+    slav: "СВОБОДНЫЙ ДУХ. Ситуация требует нестандартного решения через полное доверие Роду." },
+  { symbolCap: "Ꙗ", symbolLow: "ꙗ", oldName: "АРЬ Я (Яс)", name: "Ꙗ Ҩрь", number: 38, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "АРЬ — лад с природой, нахождение своего истинного места в пространстве Рода.",
+    prav: "ЛАД С ПРИРОДОЙ. Нахождение своего истинного места в пространстве. Прими.",
+    nav: "ОТЧУЖДЕНИЕ. Внутреннее сопротивление миру, чужеродная среда. Адаптируйся.",
+    yav: "ГАРМОНИЗАЦИЯ. Превращение любого пространства вокруг в уютный дом. Создавай.",
+    slav: "РОДНЫЕ ИСТОКИ. Наберись сил у природы, духи деревьев и воды хранят тебя." },
+  { symbolCap: "Ѥ", symbolLow: "ѥ", oldName: "Ѥдо", name: "ѤДО", number: 39, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "Едо — откровение, получение ключевой информации из источника вечной памяти.",
+    prav: "ОТКРОВЕНИЕ. Получение ключевой информации, прикосновение к истокам. Узнай.",
+    nav: "ЗАБВЕНИЕ. Иллюзорные знания, неспособность услышать мудрость. Вспомни.",
+    yav: "ОЗАРЕНИЕ. Мгновенное применение тайной информации на практике. Используй.",
+    slav: "ВЕЧНЫЙ СВИТОК. Ответ уже записан в твоей генетической памяти, прислушайся." },
+  { symbolCap: "Ѡ", symbolLow: "ω", oldName: "ОМ", name: "Омъ", number: 40, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "Омъ — вселенский звук, просветление и слияние души с вечным ритмом бытия.",
+    prav: "ПРОСВЕТЛЕНИЕ. Высшее духовное сияние, обретение внутреннего покоя. Сияй.",
+    nav: "ОМРАЧЕНИЕ. Духовная слепота, гордыня интеллекта, невежество. Просветись.",
+    yav: "БЛАГОСТЬ. Излучение спокойной духовной силы в повседневную жизнь. Свети.",
+    slav: "СВЯЩЕННЫЙ ЛАД. Душа сливается со Вселенной, все тревоги растворяются в вечности." },
+  { symbolCap: "Ѧ", symbolLow: "ѧ", oldName: "ЕНЪ", name: "Єнъ", number: 41, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "Енъ — чтение знаков Вселенной, способность видеть подсказки в каждом мгновении.",
+    prav: "ЧТЕНИЕ ЗНАКОВ. Образное глубинное восприятие подсказок Вселенной. Видь.",
+    nav: "БУКВАЛЬНОСТЬ. Поверхностный сухой взгляд, непонимание скрытых смыслов. Загляни глубже.",
+    yav: "ПОНИМАНИЕ. Умение видеть скрытые причинно-следственные связи. Связывай.",
+    slav: "ГЛАС ПРЕДКОВ. Обрати внимание на сны — через них Род транслирует точный ответ." },
+  { symbolCap: "Ѫ", symbolLow: "ѫ", oldName: "Одь (Юс малый)", name: "ОДЬ", number: 42, numeric: "—", body: "🧿 Дивье Тело",
+  encyclopedia: "Одь — наследование, правильная передача родовых ценностей через поколения.",
+    prav: "НАСЛЕДОВАНИЕ. Богатство души, правильная передача родовых ценностей. Храни.",
+    nav: "РАСТРАТА. Утеря духовного капитала, пустая жизнь ради сиюминутного. Собери.",
+    yav: "ПРЕЕМСТВЕННОСТЬ. Преумножение знаний предков и передача их потомкам. Передай.",
+    slav: "РОДОВОЙ КЛАД. Ситуация развернёт перед тобой скрытые таланты твоей крови." },
+  { symbolCap: "Ѩ", symbolLow: "ѩ", oldName: "Ёта", name: "ЁТА", number: 43, numeric: "—", body: "🔮 Светье Тело",
+  encyclopedia: "Ёта — внезапное озарение сути, мгновенное постижение тайны ситуации.",
+    prav: "ОЗАРЕНИЕ СУТИ. Внезапное раскрытие главной тайны ситуации. Пойми.",
+    nav: "ЗАБЛУЖДЕНИЕ. Иллюзия контроля, ложные поспешные выводы, туман. Прозрей.",
+    yav: "ЯСНОСТЬ. Полное очищение ума от иллюзий и видение вещей как они есть. Видь.",
+    slav: "ВСПЫШКА СЛАВИ. Истина откроется тебе без логики, просто доверься первому импульсу." },
+  { symbolCap: "Ѭ", symbolLow: "ѭ", oldName: "Ота", name: "ОТА", number: 44, numeric: "—", body: "🔮 Светье Тело",
+  encyclopedia: "Ота — новый опыт, готовность принять неизвестное и трансформироваться.",
+    prav: "НОВЫЙ ОПЫТ. Готовность безоценочно принять новые духовные законы. Откройся.",
+    nav: "ОТВЕРЖЕНИЕ. Страх перед неизвестным, жёсткие рамки старых догм. Осмелься.",
+    yav: "ТРАНСФОРМАЦИЯ. Плавный переход сознания на совершенно новый уровень. Меняйся.",
+    slav: "ВЫСШИЙ ПОТОК. Колесо твоей судьбы делает новый оборот под присмотром богов." },
+  { symbolCap: "Ѯ", symbolLow: "ѯ", oldName: "Кси", name: "КСИ", number: 45, numeric: "60 — Шестьдесят", body: "🔮 Светье Тело",
+  encyclopedia: "Кси — духовная воля, прямое покровительство высших сил и непоколебимость.",
+    prav: "ДУХОВНАЯ ВОЛЯ. Прямое божественное покровительство, сила духа. Верь.",
+    nav: "БЕЗДУХОВНОСТЬ. Упадок душевных сил, полное погружение в материальный плен. Проснись.",
+    yav: "ОДУХОТВОРЕНИЕ. Наполнение каждого земного действия высшим смыслом. Живи осознанно.",
+    slav: "СВЯТОЙ ЩИТ. Твой дух силен как никогда, никакие навьи козни не смогут тебе навредить." },
+  { symbolCap: "Ψ", symbolLow: "ѱ", oldName: "Пси", name: "ПСИ", number: 46, numeric: "700 — Семьсот", body: "🔮 Светье Тело",
+  encyclopedia: "Пси — душевный лад, чистая эмпатия и исцеляющая сила открытого сердца.",
+    prav: "ДУШЕВНЫЙ ЛАД. Чистая эмпатия, открытое сердце, исцеление чувств. Люби.",
+    nav: "ЧЕРСТВОСТЬ. Душевный холод, эгоизм, закрытость от мира, обиды. Прости.",
+    yav: "ОТКРЫТОСТЬ. Способность любить и принимать мир без страха быть раненым. Доверься.",
+    slav: "СЛИЯНИЕ ДУШ. Твоя душевная энергия сонаправлена с ритмами всего твоего Рода." },
+  { symbolCap: "Ѳ", symbolLow: "ѳ", oldName: "Фита", name: "ФИТА", number: 47, numeric: "9 — Девять", body: "🔮 Светье Тело",
+  encyclopedia: "Фита — единство с природой, тонкое чутьё.",
+    prav: "ЕДИНСТВО. Тонкое природное чутье, экологичность мыслей и планов. Чувствуй.",
+    nav: "РАЗРУШЕНИЕ. Действия наперекор природе, суета, внутренний дисбаланс. Остановись.",
+    yav: "БИОСФЕРА. Жизнь в полном и неразрывном ритме с циклами Вселенной. Течи.",
+    slav: "ГАРМОНИЯ ПРАРОДИТЕЛЕЙ. Земля и Небо благословляют тебя, лад наступает во всех сферах." },
+  { symbolCap: "Ѵ", symbolLow: "ѵ", oldName: "Ижица", name: "ИЖИЦА", number: 48, numeric: "—", body: "🔮 Светье Тело",
+  encyclopedia: "Ижица — высшая безусловная любовь, милосердие и исцеление через прощение.",
+    prav: "МИЛОСЕРДИЕ. Состояние высшей безусловной любви, благость, исцеление. Отдай.",
+    nav: "ОСУЖДЕНИЕ. Жестокость ума, злоба, нежелание прощать ошибки. Прости.",
+    yav: "ПРОЩЕНИЕ. Полное освобождение души от груза прошлых обид и кармы. Отпусти.",
+    slav: "ВЕЛИКАЯ БЛАГОДАТЬ. Ситуация разрешается через абсолютную любовь, карма обнулена." },
+  { symbolCap: "Ӕ", symbolLow: "æ", oldName: "Ижа", name: "ИЖА (Мера)", number: 49, numeric: "—", body: "🔮 Светье Тело",
+  encyclopedia: "Ижа — космическая мера, точка абсолютного лада, где сходятся все миры.",
+    prav: "КОСМИЧЕСКИЙ ЛАД. Полная гармония со Вселенной, высшая мудрость. Постигай.",
+    nav: "ХАОС ЖИЗНИ. Нарушение вселенского баланса, духовный кризис. Соберись.",
+    yav: "АБСОЛЮТ. Точка покоя, где Дар и Тень сливаются в чистую мудрость. Будь.",
+    slav: "КОЛОВРАТ ВСЕЛЕННОЙ. Круг замкнулся, ты вышел на высшую ступень духовной эволюции." }
+];
+
+let isFlipped = false;
+let gridVisible = false;
+let spreadMode = false;
+let btnTimer = null;
+
+const aspects = [
+  { key: 'prav', name: 'ДАР', badge: 'Светлое Положение (Правь)', class: 'prav', rotate: 'rotate(0deg)' },
+  { key: 'nav', name: 'ТЕНЬ', badge: 'Теневое Положение (Навь)', class: 'nav', rotate: 'rotate(180deg)' },
+  { key: 'yav', name: 'СОЮЗ', badge: 'Состояние Лада (Явь)', class: 'yav', rotate: 'rotate(0deg)' },
+  { key: 'slav', name: 'ДУХ', badge: 'Мир Предков (Славь)', class: 'slav', rotate: 'scaleX(-1)' }
+];
+
+const bodyClasses = {
+  '🔴 Явье Тело (Плоть)': 'glow-body-yav',
+  '🟠 Жарье Тело': 'glow-body-zhar',
+  '🟡 Навье Тело': 'glow-body-nav',
+  '🟢 Клубье Тело': 'glow-body-klub',
+  '🔵 Колобье Тело': 'glow-body-kolob',
+  '🧿 Дивье Тело': 'glow-body-div',
+  '🔮 Светье Тело': 'glow-body-svet'
+};
+
+function getRandomBukvitsa() {
+  return bukvitsy[Math.floor(Math.random() * bukvitsy.length)];
+}
+
+function getRandomAspect() {
+  return aspects[Math.floor(Math.random() * aspects.length)];
+}
+
+function fillCard(b, aspect, suffix) {
+  suffix = suffix || '';
+  const badgeEl = document.getElementById('aspectBadge' + suffix);
+  const nameEl = document.getElementById('aspectName' + suffix);
+  const symCapEl = document.getElementById('cardSymbolCap' + suffix);
+  const symLowEl = document.getElementById('cardSymbolLow' + suffix);
+  const bNameEl = document.getElementById('cardBukvitsaName' + suffix);
+  const oldNameEl = document.getElementById('cardOldName' + suffix);
+  const numEl = document.getElementById('cardNumeric' + suffix);
+  const bodyEl = document.getElementById('cardBody' + suffix);
+  const predEl = document.getElementById('cardPrediction' + suffix);
+  const backEl = suffix ? document.getElementById('back' + suffix) : document.querySelector('#cardBack');
+
+  if (badgeEl) {
+    badgeEl.textContent = aspect.badge;
+    badgeEl.className = 'aspect-badge ' + aspect.class;
+  }
+  if (nameEl) {
+    nameEl.textContent = aspect.name;
+    nameEl.className = 'aspect-name ' + aspect.class;
+  }
+  if (symCapEl) {
+    symCapEl.textContent = b.symbolCap;
+    symCapEl.style.transform = aspect.rotate;
+  }
+  if (symLowEl) {
+    symLowEl.textContent = b.symbolLow;
+    symLowEl.style.transform = aspect.rotate;
+  }
+  if (bNameEl) bNameEl.textContent = b.name;
+  if (oldNameEl) oldNameEl.textContent = b.oldName;
+  if (numEl) numEl.textContent = '◈ ' + b.numeric + ' ◈ | № ' + b.number + ' из 49';
+  if (bodyEl) bodyEl.textContent = b.body || '◈ Тело неизвестно ◈';
+  if (predEl) predEl.textContent = b[aspect.key];
+
+  if (backEl) {
+    backEl.classList.remove('glow-prav', 'glow-nav', 'glow-yav', 'glow-slav',
+      'glow-body-yav', 'glow-body-zhar', 'glow-body-nav', 'glow-body-klub',
+      'glow-body-kolob', 'glow-body-div', 'glow-body-svet');
+    backEl.classList.add('glow-' + aspect.class);
+    const bodyGlow = bodyClasses[b.body];
+    if (bodyGlow) backEl.classList.add(bodyGlow);
+  }
+}
+function drawBukvitsa() {
+  const btn = document.getElementById('drawBtn');
+  if (btn.disabled) return;
+  
+  if (spreadMode) {
+    toggleSpreadMode();
+    setTimeout(() => drawBukvitsa(), 300);
+    return;
+  }
+  
+  btn.disabled = true;
+  const originalText = btn.textContent;
+  let seconds = 5;
+  btn.textContent = '◈ ' + seconds + ' ◈';
+  
+  btnTimer = setInterval(() => {
+    seconds--;
+    if (seconds > 0) {
+      btn.textContent = '◈ ' + seconds + ' ◈';
+    } else {
+      clearInterval(btnTimer);
+      btnTimer = null;
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  }, 1000);
+  
+  if (isFlipped) {
+    document.getElementById('tarotCard').classList.remove('flipped');
+    setTimeout(() => {
+      document.getElementById('cardSymbolCap').style.transform = 'rotate(0deg)';
+      document.getElementById('cardSymbolLow').style.transform = 'rotate(0deg)';
+      isFlipped = false;
+      setTimeout(() => {
+        doDrawSingle();
+      }, 400);
+    }, 400);
+  } else {
+    doDrawSingle();
+  }
+}
+
+function doDrawSingle() {
+  playBellSound();
+  const b = getRandomBukvitsa();
+  const aspect = getRandomAspect();
+  fillCard(b, aspect, '');
+  document.getElementById('tarotCard').classList.add('flipped');
+  isFlipped = true;
+}
+function flipCard() {
+  if (spreadMode) return;
+  if (!isFlipped) {
+    playBellSound();
+    drawBukvitsa();
+  } else {
+    document.getElementById('tarotCard').classList.remove('flipped');
+    setTimeout(() => {
+      document.getElementById('cardSymbolCap').style.transform = 'rotate(0deg)';
+      document.getElementById('cardSymbolLow').style.transform = 'rotate(0deg)';
+      isFlipped = false;
+    }, 400);
+  }
+}
+
+// === РАСКЛАД 3 КАРТЫ ===
+function toggleSpreadMode() {
+  if (btnTimer) {
+    clearInterval(btnTimer);
+    btnTimer = null;
+  }
+  document.getElementById('drawBtn').disabled = false;
+  spreadMode = !spreadMode;
+  const singleMode = document.getElementById('singleMode');
+  const spreadModeEl = document.getElementById('spreadMode');
+  const spreadBtn = document.getElementById('spreadBtn');
+  const drawBtn = document.getElementById('drawBtn');
+  const hintText = document.getElementById('hintText');
+
+  if (spreadMode) {
+    singleMode.style.display = 'none';
+    spreadModeEl.classList.add('active');
+    spreadBtn.classList.add('active');
+    spreadBtn.textContent = '◈ 1 ЗНАК ◈';
+    drawBtn.textContent = '◈ РАСКЛАД 3 ЗНАКА ◈';
+    drawBtn.setAttribute('onclick', 'drawThreeCards()');
+    hintText.textContent = 'Сосредоточься на вопросе и нажми РАСКЛАД — карты откроются одна за другой';
+    // Скрываем сетку если открыта
+    if (gridVisible) toggleGrid();
+  } else {
+    singleMode.style.display = 'block';
+    spreadModeEl.classList.remove('active');
+    spreadBtn.classList.remove('active');
+    spreadBtn.textContent = '◈ РАСКЛАД 3 КАРТЫ ◈';
+    drawBtn.textContent = '◈ ПОЛУЧИТЬ ЗНАК ◈';
+    drawBtn.setAttribute('onclick', 'drawBukvitsa()');
+    hintText.textContent = 'Сосредоточься на вопросе и нажми кнопку';
+  }
+}
+
+function drawThreeCards() {
+  const btn = document.getElementById('drawBtn');
+  if (!spreadMode || btn.disabled) return;
+  btn.disabled = true;
+  const originalText = btn.textContent;
+  let seconds = 6;
+  btn.textContent = '◈ ' + seconds + ' ◈';
+  
+  btnTimer = setInterval(() => {
+    seconds--;
+    if (seconds > 0) {
+      btn.textContent = '◈ ' + seconds + ' ◈';
+    } else {
+      clearInterval(btnTimer);
+      btnTimer = null;
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  }, 1000);
+  
+  playBellSound();
+
+  for (let pos = 1; pos <= 3; pos++) {
+    document.getElementById('card' + pos).classList.remove('flipped');
+  }
+
+  for (let pos = 1; pos <= 3; pos++) {
+    setTimeout(() => {
+      const b = getRandomBukvitsa();
+      const aspect = getRandomAspect();
+      fillCard(b, aspect, pos);
+      document.getElementById('card' + pos).classList.add('flipped');
+      playBellSound();
+    }, pos * 700);
+  }
+}
+
+function renderGrid() {
+  const grid = document.getElementById('bukvitsaGrid');
+  grid.innerHTML = '';
+
+  const bodyClassesGrid = {
+    '🔴 Явье Тело (Плоть)': 'body-yav',
+    '🟠 Жарье Тело': 'body-zhar',
+    '🟡 Навье Тело': 'body-nav',
+    '🟢 Клубье Тело': 'body-klub',
+    '🔵 Колобье Тело': 'body-kolob',
+    '🧿 Дивье Тело': 'body-div',
+    '🔮 Светье Тело': 'body-svet'
+  };
+
+  const bodyNames = {
+    '🔴 Явье Тело (Плоть)': '🔴 ЯВЬЕ ТЕЛО',
+    '🟠 Жарье Тело': '🟠 ЖАРЬЕ ТЕЛО',
+    '🟡 Навье Тело': '🟡 НАВЬЕ ТЕЛО',
+    '🟢 Клубье Тело': '🟢 КЛУБЬЕ ТЕЛО',
+    '🔵 Колобье Тело': '🔵 КОЛОБЬЕ ТЕЛО',
+    '🧿 Дивье Тело': '🧿 ДИВЬЕ ТЕЛО',
+    '🔮 Светье Тело': '🔮 СВЕТЬЕ ТЕЛО'
+  };
+
+  let currentBody = '';
+
+  bukvitsy.forEach((b, idx) => {
+    if (b.body !== currentBody) {
+      currentBody = b.body;
+      const divider = document.createElement('div');
+      divider.className = 'grid-divider ' + (bodyClassesGrid[b.body] || '');
+      divider.style.gridColumn = '1 / -1';
+      divider.innerHTML = '<span>' + bodyNames[b.body] + '</span>';
+      grid.appendChild(divider);
+    }
+
+    const cell = document.createElement('div');
+    const bodyClass = bodyClassesGrid[b.body] || '';
+    cell.className = 'grid-cell ' + bodyClass;
+
+    cell.innerHTML = '<div class="cell-symbol">' + b.symbolCap + '</div>' +
+                     '<div class="cell-symbol-sm">' + b.symbolLow + '</div>' +
+                     '<div class="cell-number">' + b.number + '</div>';
+    cell.onclick = () => showDetail(idx);
+    grid.appendChild(cell);
+  });
+}
+
+
+function toggleGrid() {
+  const gridSection = document.getElementById('gridSection');
+  const toggleBtn = document.getElementById('toggleBtn');
+  gridVisible = !gridVisible;
+  if (gridVisible) {
+    gridSection.classList.add('active');
+    toggleBtn.textContent = '🔮 СКРЫТЬ';
+    renderGrid();
+  } else {
+    gridSection.classList.remove('active');
+    toggleBtn.textContent = '📜 СЕТКА';
+  }
+}
+// === ПОПАП ===
+function showDetail(idx) {
+  const b = bukvitsy[idx];
+  
+  const bodyClasses = {
+    '🔴 Явье Тело (Плоть)': 'glow-body-yav',
+    '🟠 Жарье Тело': 'glow-body-zhar',
+    '🟡 Навье Тело': 'glow-body-nav',
+    '🟢 Клубье Тело': 'glow-body-klub',
+    '🔵 Колобье Тело': 'glow-body-kolob',
+    '🧿 Дивье Тело': 'glow-body-div',
+    '🔮 Светье Тело': 'glow-body-svet'
+  };
+  
+  const popup = document.getElementById('detailPopup');
+  popup.classList.remove('glow-body-yav', 'glow-body-zhar', 'glow-body-nav', 'glow-body-klub', 'glow-body-kolob', 'glow-body-div', 'glow-body-svet');
+  const bodyGlowClass = bodyClasses[b.body];
+  if (bodyGlowClass) {
+    popup.classList.add(bodyGlowClass);
+  }
+  document.getElementById('detailSymbolCap').textContent = b.symbolCap;
+  document.getElementById('detailSymbolLow').textContent = b.symbolLow;
+  if (b.symbolLow.length > 1) {
+    document.getElementById('detailSymbolLow').classList.add('small');
+  } else {
+    document.getElementById('detailSymbolLow').classList.remove('small');
+  }
+  document.getElementById('detailName').textContent = b.name;
+  document.getElementById('detailOldname').textContent = b.oldName;
+  document.getElementById('detailNumeric').textContent = '◈ ' + b.numeric + ' ◈ | № ' + b.number + ' из 49';
+  document.getElementById('detailBody').textContent = b.body || '◈ Тело неизвестно ◈';
+  document.getElementById('detailEncyclopedia').textContent = b.encyclopedia;
+  document.getElementById('detailPrav').textContent = b.prav;
+  document.getElementById('detailNav').textContent = b.nav;
+  document.getElementById('detailYav').textContent = b.yav;
+  document.getElementById('detailSlav').textContent = b.slav;
+document.querySelector('.detail-aspect.slav .detail-aspect-title').innerHTML = '&#x2726; ДУХ — Мир Предков (Славь) <span style="display:inline-block;font-size:15px;margin-left:8px;transform:scaleX(-1);color:#87cefa;text-shadow:0 0 8px rgba(135,206,250,0.4);">' + b.symbolCap + '</span><span style="font-size:10px;color:#a08060;margin:0 4px;">&#x25C8;</span><span style="display:inline-block;font-size:11px;transform:scaleX(-1);color:#87cefa;opacity:0.7;">' + b.symbolLow + '</span>';
+
+document.querySelector('.detail-aspect.prav .detail-aspect-title').innerHTML = '&#x2600; ДАР — Светлое Положение (Правь) <span style="display:inline-block;font-size:15px;margin-left:8px;color:#ffd700;text-shadow:0 0 8px rgba(255,215,0,0.4);">' + b.symbolCap + '</span><span style="font-size:10px;color:#a08060;margin:0 4px;">&#x25C8;</span><span style="display:inline-block;font-size:11px;color:#ffd700;opacity:0.7;">' + b.symbolLow + '</span>';
+
+document.querySelector('.detail-aspect.yav .detail-aspect-title').innerHTML = '&#x2696; СОЮЗ — Состояние Лада (Явь) <span style="display:inline-block;font-size:15px;margin-left:8px;color:#ffa500;text-shadow:0 0 8px rgba(255,165,0,0.4);">' + b.symbolCap + '</span><span style="font-size:10px;color:#a08060;margin:0 4px;">&#x25C8;</span><span style="display:inline-block;font-size:11px;color:#ffa500;opacity:0.7;">' + b.symbolLow + '</span>';
+
+document.querySelector('.detail-aspect.nav .detail-aspect-title').innerHTML = '&#x263E; ТЕНЬ — Теневое Положение (Навь) <span style="display:inline-block;font-size:15px;margin-left:8px;transform:rotate(180deg);color:#cd5c5c;text-shadow:0 0 8px rgba(205,92,92,0.4);">' + b.symbolCap + '</span><span style="font-size:10px;color:#a08060;margin:0 4px;">&#x25C8;</span><span style="display:inline-block;font-size:11px;transform:rotate(180deg);color:#cd5c5c;opacity:0.7;">' + b.symbolLow + '</span>';
+  document.getElementById('detailOverlay').classList.add('active');
+  document.getElementById('detailPopup').classList.add('active');
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('active');
+  document.getElementById('detailPopup').classList.remove('active');
+}
+
+// === ЧАСТИЦЫ ===
+const particlesContainer = document.getElementById('particles');
+if (particlesContainer) {
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = ['✦', '✧', '☀', '◈', '·'][Math.floor(Math.random() * 5)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 20 + 's';
+    p.style.fontSize = (8 + Math.random() * 8) + 'px';
+    particlesContainer.appendChild(p);
+  }
+}
+
+// === ЗВУК ===
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playBellSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(991, now);
+  osc.frequency.linearRampToValueAtTime(1636, now + 0.1);
+  osc.frequency.linearRampToValueAtTime(139, now + 0.2);
+  gain.gain.setValueAtTime(0.05, now); 
+  gain.gain.linearRampToValueAtTime(0.03, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.8);
+}
+
+// === КОСМИЧЕСКОЕ НЕБО ===
+const starCanvas = document.getElementById('starCanvas');
+const starCtx = starCanvas.getContext('2d');
+
+function resizeStarCanvas() {
+  starCanvas.width = window.innerWidth;
+  starCanvas.height = window.innerHeight;
+}
+
+resizeStarCanvas();
+window.addEventListener('resize', resizeStarCanvas);
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+}
+
+const stars = [];
+for (let i = 0; i < 250; i++) {
+  stars.push({
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: Math.random() * 1.8 + 0.2,
+    baseAlpha: Math.random() * 0.4 + 0.15,
+    twinkleSpeed: Math.random() * 0.02 + 0.003,
+    twinkleOffset: Math.random() * Math.PI * 2,
+    color: ['#d4a853', '#bfaed4', '#87cefa', '#ffd700'][Math.floor(Math.random() * 4)]
+  });
+}
+
+const meteors = [];
+function spawnMeteor() {
+  const side = Math.floor(Math.random() * 4);
+  let x, y, angle;
+  switch(side) {
+    case 0: x = Math.random() * 100; y = -5; angle = Math.PI / 2.5 + (Math.random() - 0.5) * 0.6; break;
+    case 1: x = 105; y = Math.random() * 50; angle = Math.PI * 0.7 + (Math.random() - 0.5) * 0.4; break;
+    case 2: x = -5; y = Math.random() * 40; angle = -Math.PI * 0.2 + (Math.random() - 0.5) * 0.4; break;
+    default: x = Math.random() * 20 - 10; y = Math.random() * 20 - 10; angle = Math.PI / 3 + (Math.random() - 0.5) * 0.3;
+  }
+  meteors.push({ x: x, y: y, length: Math.random() * 25 + 10, speed: Math.random() * 0.25 + 0.15, angle: angle, alpha: 1, life: 1, curve: (Math.random() - 0.5) * 0.02 });
+}
+
+const nebulas = [
+  {x: 15, y: 25, r: 30, color: [154, 123, 176]},
+  {x: 75, y: 55, r: 35, color: [70, 130, 180]},
+  {x: 45, y: 10, r: 25, color: [212, 168, 83]},
+  {x: 85, y: 20, r: 20, color: [180, 120, 220]},
+  {x: 30, y: 70, r: 28, color: [100, 80, 140]}
+];
+
+let time = 0;
+let meteorTimer = 0;
+
+function drawCosmos() {
+  starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+  time += 0.016;
+  meteorTimer++;
+  const w = starCanvas.width;
+  const h = starCanvas.height;
+
+  nebulas.forEach(function(n, i) {
+    const pulse = Math.sin(time * 0.2 + i * 1.5) * 0.015 + 0.035;
+    const nx = n.x / 100 * w;
+    const ny = n.y / 100 * h;
+    const nr = n.r / 100 * Math.min(w, h);
+    const grad = starCtx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+    grad.addColorStop(0, 'rgba(' + n.color[0] + ', ' + n.color[1] + ', ' + n.color[2] + ', ' + pulse + ')');
+    grad.addColorStop(0.5, 'rgba(' + n.color[0] + ', ' + n.color[1] + ', ' + n.color[2] + ', ' + pulse * 0.3 + ')');
+    grad.addColorStop(1, 'transparent');
+    starCtx.fillStyle = grad;
+    starCtx.fillRect(0, 0, w, h);
+  });
+
+  stars.forEach(function(star, i) {
+    const twinkle = Math.sin(time * star.twinkleSpeed * 60 + star.twinkleOffset);
+    const alpha = Math.max(0, star.baseAlpha + twinkle * 0.2);
+    const driftX = Math.sin(time * 0.05 + i * 0.5) * 0.5;
+    const driftY = Math.cos(time * 0.04 + i * 0.3) * 0.3;
+    const x = star.x / 100 * w + driftX;
+    const y = star.y / 100 * h + driftY;
+    const glowSize = star.size * 3;
+    const glow = starCtx.createRadialGradient(x, y, 0, x, y, glowSize);
+    glow.addColorStop(0, hexToRgba(star.color, alpha * 0.5));
+    glow.addColorStop(1, 'transparent');
+    starCtx.fillStyle = glow;
+    starCtx.beginPath();
+    starCtx.arc(x, y, glowSize, 0, Math.PI * 2);
+    starCtx.fill();
+    starCtx.beginPath();
+    starCtx.arc(x, y, star.size, 0, Math.PI * 2);
+    starCtx.fillStyle = hexToRgba(star.color, alpha);
+    starCtx.fill();
+    if (star.size > 1.2) {
+      starCtx.strokeStyle = hexToRgba(star.color, alpha * 0.3);
+      starCtx.lineWidth = 0.5;
+      starCtx.beginPath();
+      starCtx.moveTo(x - star.size * 2.5, y);
+      starCtx.lineTo(x + star.size * 2.5, y);
+      starCtx.moveTo(x, y - star.size * 2.5);
+      starCtx.lineTo(x, y + star.size * 2.5);
+      starCtx.stroke();
+    }
+  });
+
+  if (meteorTimer > 300 + Math.random() * 400) {
+    spawnMeteor();
+    meteorTimer = 0;
+  }
+
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.x += Math.cos(m.angle) * m.speed;
+    m.y += Math.sin(m.angle) * m.speed;
+    m.life -= 0.08;
+    m.alpha = m.life * m.life;
+    if (m.life <= 0 || m.x > 120 || m.y > 120 || m.x < -20) {
+      meteors.splice(i, 1);
+      continue;
+    }
+    const mx = m.x / 100 * w;
+    const my = m.y / 100 * h;
+    const tailX = mx - Math.cos(m.angle) * m.length;
+    const tailY = my - Math.sin(m.angle) * m.length;
+    const grad = starCtx.createLinearGradient(mx, my, tailX, tailY);
+    grad.addColorStop(0, 'rgba(255, 250, 240, ' + m.alpha + ')');
+    grad.addColorStop(0.5, 'rgba(212, 168, 83, ' + m.alpha * 0.4 + ')');
+    grad.addColorStop(1, 'transparent');
+    starCtx.strokeStyle = grad;
+    starCtx.lineWidth = 1;
+    starCtx.lineCap = 'round';
+    starCtx.beginPath();
+    starCtx.moveTo(mx, my);
+    starCtx.lineTo(tailX, tailY);
+    starCtx.stroke();
+    starCtx.beginPath();
+    starCtx.arc(mx, my, 1, 0, Math.PI * 2);
+    starCtx.fillStyle = 'rgba(255, 250, 240, ' + m.alpha * 0.9 + ')';
+    starCtx.fill();
+  }
+  requestAnimationFrame(drawCosmos);
+}
+
+// === VK BRIDGE — ИНИЦИАЛИЗАЦИЯ ДЛЯ VK MINI APPS ===
+function initVKBridge() {
+  if (!window.vkBridge) {
+    console.log('VK Bridge не найден — работаем вне VK');
+    return;
+  }
+
+  // 1. Говорим VK, что приложение загрузилось (ОБЯЗАТЕЛЬНО!)
+  vkBridge.send('VKWebAppInit')
+    .then(() => {
+      console.log('VK Bridge: приложение инициализировано');
+
+      // 2. Устанавливаем цвет шапки и статус-бара под твою тему
+      vkBridge.send('VKWebAppSetViewSettings', {
+        status_bar_style: 'light',
+        action_bar_color: '#1a0f0a'
+      }).catch(() => {});
+
+      // 3. Получаем имя пользователя (опционально)
+      vkBridge.send('VKWebAppGetUserInfo')
+        .then((user) => {
+          console.log('Пользователь:', user.first_name, user.last_name);
+        })
+        .catch((err) => console.log('Не удалось получить пользователя:', err));
+    })
+    .catch((err) => {
+      console.log('Ошибка инициализации VK Bridge:', err);
+    });
+
+  // 4. Следим за сворачиванием/разворачиванием приложения
+  vkBridge.subscribe((event) => {
+    const type = event.detail ? event.detail.type : event.type;
+    if (type === 'VKWebAppViewHide') {
+      console.log('Приложение свернуто');
+    }
+    if (type === 'VKWebAppViewRestore') {
+      console.log('Приложение развернуто');
+    }
+  });
+}
+
+// Запускаем инициализацию
+initVKBridge();
+drawCosmos();
+</script>
+</body>
+</html>
